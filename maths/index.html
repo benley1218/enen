@@ -2268,10 +2268,14 @@ const TOTAL_DAYS=EXAM_DAYS+HOLIDAY.length+EXTRA_DAYS;
 function weakFirst(){if(state.weakFirst===undefined&&!state.sessions.some(x=>x.mode==='daily'))return true;return !!state.weakFirst}
 function fixDayIdx(n){return weakFirst()?(n<=HOLIDAY.length?n-1:-1):(n>EXAM_DAYS?n-EXAM_DAYS-1:-1)}
 function isFixDay(n){const i=fixDayIdx(n);return i>=0&&!!HOLIDAY[i]}
+function newqWeight(k){const st=skillStats(k),recentMiss=state.attempts.filter(x=>x.skill===k&&(x.res==='missed'||x.res==='fixed')).slice(-3).length;
+  return 1+(3-st.stars)*2+(needsReview(k)?8:0)+recentMiss*3+(st.n===0?7:0)}
 function injectNew(sk){
-  const out=sk.slice();state.b6Next=state.b6Next||0;
-  let need=NEW_PER_DAY-out.filter(k=>NEWQ.includes(k)).length,pos=out.length-1;
-  while(need>0&&pos>=0){if(!NEWQ.includes(out[pos])){let c,g=0;do{c=NEWQ[state.b6Next++%NEWQ.length]}while(out.includes(c)&&g++<12);out[pos]=c;need--}pos--}
+  // 3 of the mock-test question types per Day; the ones she gets wrong (or hasn't tried) come first.
+  const out=sk.slice();let need=NEW_PER_DAY-out.filter(k=>NEWQ.includes(k)).length,pos=out.length-1;
+  const pool=NEWQ.filter(k=>!out.includes(k)),pick=[];
+  while(pick.length<need&&pool.length){const w=pool.map(newqWeight);let r=Math.random()*w.reduce((x,y)=>x+y,0),i=0;for(;i<pool.length;i++){r-=w[i];if(r<=0)break}pick.push(pool.splice(Math.min(i,pool.length-1),1)[0])}
+  while(pick.length&&pos>=0){if(!NEWQ.includes(out[pos]))out[pos]=pick.shift();pos--}
   return out;
 }
 function newDaySkills(n){return injectNew(isFixDay(n)?HOLIDAY[fixDayIdx(n)].slice():planDaily())}
