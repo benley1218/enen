@@ -323,7 +323,17 @@ const SKILLS={
   equalStart:{name:'Equal at first, then changes',short:'Model drawing',warm:false,isNew:true,batch:5},
   stackPerim:{name:'Perimeter of squares in a row',short:'Geometry',warm:false,isNew:true,batch:5},
   sameDur:{name:'Same movie, another day',short:'Time',warm:false,isNew:true,batch:5},
-  angles:{name:'Angles smaller than a right angle',short:'Geometry',warm:true,isNew:true,batch:5}
+  angles:{name:'Angles smaller than a right angle',short:'Geometry',warm:true,isNew:true,batch:5},
+  sumGive:{name:'Total and difference, then one gives',short:'Model drawing',warm:false,isNew:true,batch:6},
+  duration:{name:'How long was the movie? (timeline)',short:'Time',warm:false,isNew:true,batch:6},
+  mulDiv:{name:'Multiply, then share equally',short:'Division',warm:false,isNew:true,batch:6},
+  bundle:{name:'Best price: packs and singles',short:'Money',warm:false,isNew:true,batch:6},
+  makeEqual:{name:'Give so both have the same',short:'Model drawing',warm:false,isNew:true,batch:6},
+  patternArea:{name:'Area of a pattern of rectangles',short:'Area',warm:false,isNew:true,batch:6},
+  massChain:{name:'Lighter / heavier than: kg and g',short:'Mass',warm:false,isNew:true,batch:6},
+  wheels:{name:'Bicycles and tricycles: wheels',short:'Number',warm:false,isNew:true,batch:6},
+  compareSets:{name:'Compare two shopping lists',short:'Money',warm:false,isNew:true,batch:6},
+  reshape:{name:'Wire: rectangle into a square',short:'Area',warm:false,isNew:true,batch:6}
 };
 const MISTAKES={
   noCarry:'Did not carry 60 minutes into 1 hour',
@@ -383,7 +393,15 @@ const MISTAKES={
   hourCross:'Time: wrong duration across the hour',backDur:'Time: counted back instead of forwards',
   ignoreParity:'Even/odd: forgot the number must be even/odd',wrongParity:'Even/odd: mixed up even and odd',leadZero:'Put 0 in front (not a 4-digit number)',
   angRight:'Angles: counted right angles as smaller',angMiss:'Angles: missed a shape',angExtra:'Angles: picked a shape that does not fit',chainAdd:'Fractions: added instead of multiplying',chainCopy:'Fractions: copied the simple fraction',offByOne:'Fractions: multiplied by the wrong number',
-  other:'Other slip'
+  other:'Other slip',
+  forgotHalf:'Total and difference: forgot to halve',gaveOther:'Gave the other person\'s number',ignoreDiff:'Total and difference: halved without taking away the difference',
+  forgotWait:'Time: counted from arriving, not from the start',hourCount:'Time: counted one hour too many on the timeline',minWrong:'Time: counted the minutes wrongly',
+  allSingle:'Best price: bought them one by one',forgotRest:'Best price: forgot the ones left over',extraBundle:'Best price: bought an extra pack',
+  wholeGap:'Make equal: gave the whole gap instead of half',eachEnd:'Make equal: gave how many each has at the end',
+  onePattern:'Pattern area: only one pattern',oneRect:'Pattern area: only one rectangle per pattern',wrongWidth:'Pattern area: did not find the width (length ÷ 2)',
+  dirFlip:'Lighter/heavier: added or took away the wrong way',unitSlip:'kg and g: wrote the grams wrongly',
+  stopExtra:'Wheels: stopped at the extra wheels, did not divide',divOne:'Wheels: divided the total by one kind',
+  oneItem:'Compare lists: gave the price of one item',diffOnly:'Compare lists: stopped at the price difference',sideOnly:'Square: gave the side, not the area'
 };
 
 // ---- clock figure ----
@@ -690,7 +708,17 @@ const TIPS={
   stackPerim:'Perimeter = only the OUTSIDE edge. Trace it with your finger. Lines inside the figure don\'t count.',
   sameDur:'Find how long it lasts first: jump to the next whole hour, then hours, then minutes. Then count back from the end (or forwards from the start).',
   angles:'A right angle is a square corner. Hold your paper corner on each angle: if it hides inside, it is smaller. Square corners do NOT count.',
-  notes:'Pretend all notes are the smaller note. Find how much short. Each swap adds the difference between the notes. Short ÷ difference = number of bigger notes.'
+  notes:'Pretend all notes are the smaller note. Find how much short. Each swap adds the difference between the notes. Short ÷ difference = number of bigger notes.',
+  sumGive:'Total and difference: take away the difference, then halve. When one person gives to the other, the gap changes TWICE.',
+  duration:'Find the start time first. On a timeline: jump to the next o\'clock, then whole hours, then the minutes left.',
+  mulDiv:'"Each … contains" → multiply to find ALL of them. "Packed equally into" → divide.',
+  bundle:'Use as many cheap packs as you can, then buy the rest one by one.',
+  makeEqual:'Find 1 unit, find the gap, then give HALF the gap. Giving 1 closes the gap by 2.',
+  patternArea:'Find each rectangle\'s width first (2 widths = 1 length). Area of 1 rectangle × 3 × number of patterns.',
+  massChain:'"A is lighter than B" means B is HEAVIER. Draw the boxes. Work in grams, then change to kg and g.',
+  wheels:'Pretend they are all the smaller one. How many wheels short? Each swap adds the difference.',
+  compareSets:'Find what is the SAME in both lines. The price difference comes only from the extra items.',
+  reshape:'Same wire = same perimeter. Perimeter ÷ 4 = side of the square. Area = side × side. Don\'t stop at the side!'
 };
 // ==== NEW TOPICS (from the second set of papers) ====
 function gcd(a,b){return b?gcd(b,a%b):a}
@@ -1640,7 +1668,7 @@ function genTimesDiv(){
   return {skill:'timesDiv',brief:`${N} ${c[1]} = ${T} kg, ×${k}`,
     text:`The total mass of <b>${N} similar ${c[1]}</b> is <b>${T} kg</b>. The mass of each ${c[0]} is <b>${k} times</b> the mass of a ${c[2]}. ${many?`What is the total mass of <b>${M} ${c[3]}</b>?`:`What is the mass of <b>one ${c[2]}</b>?`}`,
     walkVisual:unitsSVG('1 '+c[0],k,b+' kg','1 '+c[2],m+' kg'),
-    options:makeOptions(ans+u,ds,()=>(ans+R.pick([-2,-1,1,2,3]))+u),answer:ans+u,why,
+    options:makeOptions(ans+u,ds,()=>Math.max(1,ans+R.pick([-2,-1,1,2,3]))+u),answer:ans+u,why,
     plan:[plan1('Which one is heavier?',`1 ${c[0]}`,[`1 ${c[2]}`],`"${k} times the mass of a ${c[2]}" means the ${c[0]} is ${k} times as heavy.`,`1 ${c[0]} = ${k} units. 1 ${c[2]} = 1 unit.`),
       plan1('What do we find first?',`The mass of ONE ${c[0]}`,[`${N} × ${k}`,`The mass of ONE ${c[2]}`],`We know ${N} ${c[1]} together. Share to find just one.`,`Find 1 ${c[0]} first (${T} ÷ ${N}), then divide by ${k}.`)],
     remedy:[
@@ -1839,11 +1867,256 @@ function genAngles(){
     ],
     solution:keys.map((k,i)=>`${'ABCD'[i]}: ${cnt[i]} angle${cnt[i]===1?'':'s'} smaller than a right angle`).concat([`Answer: ${ans}`])};
 }
+// ==== BATCH 6 (mock test, Dec) ====
+const kgg=g=>{const k=Math.floor(g/1000),r=g%1000;return k&&r?`${k} kg ${r} g`:k?`${k} kg`:`${r} g`};
+function barsSVG(rows,maxV,note){
+  const W=360,x0=110;let s=`<svg viewBox="0 0 ${x0+W+90} ${rows.length*40+(note?34:12)}" width="100%" style="max-width:${x0+W+110}px" role="img" aria-label="Bar model">`;
+  rows.forEach((r,i)=>{const y=8+i*40;s+=`<text x="0" y="${y+20}" font-size="15" font-weight="700" fill="currentColor">${r.l}</text>`;let x=x0;
+    r.parts.forEach(p=>{const w=Math.max(18,W*p.v/maxV);s+=`<rect x="${x}" y="${y}" width="${w}" height="28" rx="4" fill="${p.f||'var(--blue-soft)'}" stroke="${p.s||'var(--blue)'}" stroke-width="2" ${p.dash?'stroke-dasharray="5 4"':''}/>${p.t?`<text x="${x+w/2}" y="${y+19}" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${p.t}</text>`:''}`;x+=w});
+    if(r.end)s+=`<text x="${x+8}" y="${y+19}" font-size="14" font-weight="700" fill="currentColor">${r.end}</text>`});
+  if(note)s+=`<text x="${x0}" y="${rows.length*40+24}" font-size="14" fill="var(--muted)">${note}</text>`;
+  return s+'</svg>';
+}
+
+// ---- Beth 69 fewer than Katie, total 277, Pamela as many as Beth; Pamela gives Katie ----
+function genSumGive(){
+  const pk=R.shuffle(KIDS),A=pk[0][0],K=pk[1][0],P=pk[2][0],it=R.pick(['cards','stickers','marbles','stamps']);
+  let d,B,n;do{d=R.int(25,90);B=R.int(50,160);n=R.int(12,45)}while(n>=B-5||(B+B+d)>999);
+  const Kc=B+d,T=B+Kc,mode=R.rand()<0.35?'a':'b',ans=mode==='a'?B:d+2*n;
+  const base=`${A}, ${K} and ${P} had some ${it}. ${A} had <b>${d} fewer</b> ${it} than ${K}. ${A} and ${K} had a total of <b>${T}</b> ${it}. ${P} had <b>as many</b> ${it} as ${A}. `;
+  const q=mode==='a'?`How many ${it} did ${P} have?`:`${P} gave <b>${n}</b> ${it} to ${K}. How many more ${it} did ${K} have than ${P} in the end?`;
+  const why=mode==='a'?{forgotHalf:`${T} − ${d} = ${T-d} is TWO equal bars (${A} and the matching part of ${K}). Halve it: ${T-d} ÷ 2.`,gaveOther:`That is ${K}. ${P} has as many as ${A}, the one with FEWER.`,ignoreDiff:`${T} ÷ 2 only works if they had the same. Take away the ${d} extra first.`,other:`Take away the ${d} extra, then halve.`}
+    :{onceOnly:`When ${P} gives ${n}, ${P} has ${n} fewer AND ${K} has ${n} more. The gap grows by ${n} + ${n}.`,grabNums:`That mixes the numbers without a plan. Find the gap at first (${d}, because ${P} = ${A}), then the gap grows by ${n} + ${n}.`,noChange:`The gap does change: ${P} gave ${it} to ${K}.`,gaveOther:`That is how many ${K} has in the end. The question asks how many MORE than ${P}.`,other:`At first ${K} has ${d} more than ${P}. Giving ${n} makes the gap ${n} + ${n} bigger.`};
+  const ds=mode==='a'?[{label:String(T-d),code:'forgotHalf'},{label:String(Kc),code:'gaveOther'},{label:T%2===0?String(T/2):null,code:'ignoreDiff'}]
+    :[{label:String(d+n),code:'onceOnly'},{label:d+n-B>0?String(d+n-B):null,code:'grabNums'},{label:String(d),code:'noChange'},{label:String(Kc+n),code:'gaveOther'}];
+  const model=barsSVG([{l:A,parts:[{v:B,t:'?'}]},{l:K,parts:[{v:B,t:'?'},{v:d,t:String(d),f:'var(--sun-soft)',s:'var(--sun)'}],end:`} ${T}`},{l:P,parts:[{v:B,t:`same as ${A}`,f:'var(--pink-soft)',s:'var(--pink)'}]}],B+d+20,`${T} − ${d} = 2 equal bars`);
+  return {skill:'sumGive',brief:`${A} ${d} fewer than ${K}, total ${T}${mode==='b'?`, ${P} gives ${n}`:''}`,trace:TR([`(${T} − ${d}) ÷ 2`,[`${d} + ${n}`,`${T} ÷ 2`]],String(B),[`how many ${it} ${A} has (and ${P} too)`,[`how many ${it} ${K} has`,`how many ${it} ${A} and ${K} have together`]]),
+    walkVisual:mode==='a'?model:transferSVG(K,P,d,n,false,ans),text:base+q,
+    options:makeOptions(String(ans),ds,()=>String(Math.max(2,ans+R.pick([-10,-2,2,10])))),answer:String(ans),why,
+    remedy:[
+      {title:`Find ${A} first`,visual:model,ask:makeAsk(`Take away the ${d} extra, then halve: (${T} − ${d}) ÷ 2 = ?`,String(B),[String(T-d),String(Kc),String(Math.floor(T/2))],`${T} − ${d} = ${T-d}. Two equal bars, so ${T-d} ÷ 2.`)},
+      ...(mode==='a'?[{title:`${P}`,ask:makeAsk(`${P} had as many as ${A}. So ${P} had…`,String(B),[String(Kc),String(T-d)],`"As many as" means the same number.`)}]:[
+      {title:'The gap at first',ask:makeAsk(`${P} has the same as ${A}. So at first ${K} has how many more than ${P}?`,String(d),[String(n),String(d+n),String(B)],`${A} had ${d} fewer than ${K}, and ${P} = ${A}.`)},
+      {title:'Try it with counters',text:'Move 1 counter at a time and watch the gap.',widget:{type:'giveDemo',A:K,B:P,a:6,b:4,from:'B'}},
+      {title:'The gap grows twice',visual:transferSVG(K,P,d,n,false,null),ask:makeAsk(`${P} gives ${n}: ${P} loses ${n}, ${K} gains ${n}. ${d} + ${n} + ${n} = ?`,String(ans),[String(d+n),String(d),String(d+2*n+10)],`Add ${n} twice.`)}])
+    ],
+    solution:[`${A} = (${T} − ${d}) ÷ 2 = ${B}, so ${P} = ${B}`,...(mode==='b'?[`At first ${K} has ${d} more than ${P}`,`${P} gives ${n}: the gap grows by ${n} + ${n} = ${2*n}`,`${d} + ${2*n} = ${ans}`]:[])]};
+}
+
+// ---- cinema: arrived, waited, ended: how long was the movie ----
+function durSVG(S,E){
+  const m1=(60-S%60)%60,first=S+m1,H=Math.floor((E-first)/60),last=first+H*60,m2=E-last,W=460,x0=30,X=m=>x0+(m-S)/(E-S)*W;
+  const pts=[S,first];for(let i=1;i<=H;i++)pts.push(first+i*60);if(m2)pts.push(E);
+  let s=`<svg viewBox="0 0 ${W+70} 96" width="100%" style="max-width:${W+70}px" role="img" aria-label="Time line"><line x1="${x0}" y1="50" x2="${x0+W}" y2="50" stroke="currentColor" stroke-width="3"/>`;
+  [...new Set(pts)].forEach((m,i)=>{s+=`<circle cx="${X(m)}" cy="50" r="6" fill="var(--blue)"/><text x="${X(m)}" y="${i%2?84:32}" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">${t12(m)}</text>`});
+  const segs=[];if(m1)segs.push([S,first,`${m1} min`]);for(let i=0;i<H;i++)segs.push([first+i*60,first+(i+1)*60,'1 h']);if(m2)segs.push([last,E,`${m2} min`]);
+  segs.forEach(([a,b,t])=>{s+=`<text x="${(X(a)+X(b))/2}" y="${(segs.indexOf(segs.find(z=>z[0]===a))%2)?32:70}" text-anchor="middle" font-size="12" fill="var(--coral)" font-weight="700">${t}</text>`});
+  return s+'</svg>';
+}
+function genDuration(){
+  let T,w,S,D,E;
+  for(let g=0;g<300;g++){T=R.int(26,34)*30+R.pick([0,5,10,15,20,25]);w=R.pick([10,15,20,25,30,35]);S=T+w;D=R.int(1,3)*60+R.pick([5,10,15,20,25,35,40,45,50]);E=S+D;if(S%60===0||E%60>=S%60||D%60===30)continue;break}
+  const [nm,P]=R.pick(KIDS),pl=P.toLowerCase(),m1=60-S%60,H=Math.floor((E-S-m1)/60),m2=E-S-m1-H*60,h=Math.floor(D/60),m=D%60;
+  const ds=[{label:dur(E-T),code:'forgotWait'},{label:dur(D+60),code:'hourCount'},{label:60-m!==m?dur(h*60+(60-m)):null,code:'minWrong'}];
+  const why={forgotWait:`${dur(E-T)} is from when ${pl} ARRIVED. The movie started ${w} min later, at ${t12(S)}.`,hourCount:`Count the hours again on a timeline: ${t12(S)} → ${t12(S+m1)} is only ${m1} min, not a whole hour.`,minWrong:`Check the minutes: from ${t12(E-m2)} to ${t12(E)} is ${m2} min. Count the jumps on a timeline.`,other:`Find the start time first (${t12(T)} + ${w} min). Then jump to the next o'clock, then whole hours, then the minutes left.`};
+  return {skill:'duration',brief:`arrived ${t12(T)}, waited ${w} min, ended ${t12(E)}`,walkVisual:durSVG(S,E),
+    trace:TR([`${t12(T)} + ${w} min (when the movie started)`,[`${t12(E)} − ${t12(T)}`,`${t12(T)} − ${w} min`]],t12(S),['the time the movie started',[`the time ${pl} arrived`,'how long the movie was']]),
+    text:`${nm} arrived at the cinema at <b>${t12(T)}</b> ${P} waited <b>${w} minutes</b> for the movie to start. The movie ended at <b>${t12(E)}</b> How long was the movie?`,
+    options:makeOptions(dur(D),ds,()=>dur(D+R.pick([-10,10,-5,5,-60]))),answer:dur(D),why,
+    remedy:[
+      {title:'When did the movie start?',ask:makeAsk(`${t12(T)} + ${w} min = ?`,t12(S),[t12(T),t12(T-w),t12(S+10)],`The movie starts AFTER the waiting.`)},
+      {title:"Jump to the next o'clock",visual:durSVG(S,E),ask:makeAsk(`From ${t12(S)} to ${t12(S+m1)} is how many minutes?`,`${m1} min`,[`${60-m1} min`,'1 h',`${m1+10} min`],`${60} − ${S%60} = ${m1}.`)},
+      {title:'Whole hours',ask:makeAsk(`From ${t12(S+m1)} to ${t12(S+m1+H*60)} is…`,H===1?'1 h':`${H} h`,[`${H+1} h`,H>1?`${H-1} h`:'30 min'],'Count each 1-hour jump.')},
+      ...(m2?[{title:'Minutes left',ask:makeAsk(`From ${t12(S+m1+H*60)} to ${t12(E)} is…`,`${m2} min`,[`${60-m2} min`,`${m2+10} min`],`Count on from :00 to :${String(E%60).padStart(2,'0')}.`)}]:[]),
+      {title:'Add the jumps',ask:makeAsk(`${m1} min + ${H} h${m2?` + ${m2} min`:''} = ?`,dur(D),[dur(D+60),dur(E-T),dur(D-5)],`${m1}${m2?` + ${m2}`:''} = ${m1+m2} min${m1+m2>=60?' = 1 h '+(m1+m2-60)+' min':''}.`)}
+    ],
+    solution:[`Movie started: ${t12(T)} + ${w} min = ${t12(S)}`,`${t12(S)} → ${t12(S+m1)}: ${m1} min`,`${t12(S+m1)} → ${t12(S+m1+H*60)}: ${H} h`,...(m2?[`${t12(S+m1+H*60)} → ${t12(E)}: ${m2} min`]:[]),`Movie length = ${dur(D)}`]};
+}
+
+// ---- factory: 112 cartons × 6 packets ÷ 8 boxes ----
+function genMulDiv(){
+  const c=R.pick([['factory','produces','cartons of juice','carton','packets of juice','packets','delivery boxes','delivery box'],['bakery','bakes','trays of buns','tray','buns','buns','bags','bag'],['school','receives','boxes of pencils','box','pencils','pencils','classes','class']]);
+  let N,p,b,tot;do{p=R.pick([4,5,6,7,8,9]);b=R.pick([3,4,6,7,8,9].filter(x=>x!==p));N=R.int(40,160);tot=N*p}while(tot%b||tot>999||tot/b<20||N%b===0);
+  const ans=tot/b;
+  const why={stopEarly:`${tot} is ALL the ${c[5]}. They are shared into ${b} ${c[6]}: divide by ${b}.`,grabNums:`${p} × ${b} mixes the numbers. Step 1: how many ${c[5]} altogether? ${N} × ${p}.`,divWrong:`"Each ${c[3]} has ${p}" means MULTIPLY to find the total, not divide.`,other:`First find all the ${c[5]}: ${N} × ${p}. Then share into ${b}.`};
+  return {skill:'mulDiv',brief:`${N} × ${p} ÷ ${b}`,trace:TR([`${N} × ${p}`,[`${p} × ${b}`,`${N} ÷ ${p}`]],String(tot),[`the total number of ${c[5]}`,[`the ${c[5]} in each ${c[7]}`,`the number of ${c[2].split(' of ')[0]}`]]),
+    text:`A ${c[0]} ${c[1]} <b>${N}</b> ${c[2]} every day. Each ${c[3]} contains <b>${p}</b> ${c[4]}. The ${c[5]} are then packed equally into <b>${b}</b> ${c[6]}. How many ${c[5]} are in each ${c[7]}?`,
+    options:makeOptions(String(ans),[{label:String(tot),code:'stopEarly'},{label:String(p*b),code:'grabNums'},{label:String(Math.floor(N/p)),code:'divWrong'}],()=>String(ans+R.pick([-4,-2,2,4,10]))),answer:String(ans),why,
+    walkVisual:`<div class="figure"><p class="readout">${N} ${c[2].split(' of ')[0]} × ${p} = <b>${tot} ${c[5]}</b></p><p class="readout">${tot} ÷ ${b} ${c[6]} = <b>${ans} in each</b></p></div>`,
+    remedy:[
+      {title:'Read the key words',ask:makeAsk(`"Each ${c[3]} contains ${p} ${c[5]}" tells us to…`,`multiply: ${N} × ${p}`,[`divide: ${N} ÷ ${p}`,`add: ${N} + ${p}`],`${N} groups of ${p} → multiply.`)},
+      {title:`All the ${c[5]}`,ask:makeAsk(`${N} × ${p} = ?`,String(tot),[String(tot+p),String(N+p),String(tot-10)],`Multiply ones, then tens, then hundreds.`)},
+      {title:`Share into ${b}`,ask:makeAsk(`"Packed equally into ${b}" tells us to divide. ${tot} ÷ ${b} = ?`,String(ans),[String(tot),String(ans+1),String(Math.floor(N/b))],`Use long division: ${tot} ÷ ${b}.`)}
+    ],
+    solution:[`Total ${c[5]} = ${N} × ${p} = ${tot}`,`Each ${c[7]} = ${tot} ÷ ${b} = ${ans}`]};
+}
+
+// ---- doughnuts: 1 for $2, 4 for $7, cheapest for 9 ----
+function genBundle(){
+  const p1=R.pick([2,2,3,5]),k=R.pick([3,4,4,5,6]),s=R.int(1,p1-1||1),pk=k*p1-(p1>1?s:0),q=R.int(2,4),r=R.int(1,k-1),n=k*q+r;
+  if(pk<=p1*(k-1)||pk>=k*p1)return genBundle();
+  const ans=q*pk+r*p1,it=R.pick([['doughnuts','doughnut','🍩'],['pens','pen','🖊️'],['cupcakes','cupcake','🧁']]),[nm,P]=R.pick(KIDS);
+  const grab=(pk-k)*p1+pk;
+  const why={allSingle:`Buying them one by one costs the most. ${k} for $${pk} is cheaper than ${k} × $${p1} = $${k*p1}.`,forgotRest:`That only pays for ${q*k} ${it[0]}. ${r} more are still needed.`,extraBundle:`That buys ${(q+1)*k} ${it[0]}, more than ${n}. The ${r} left over are cheaper one by one.`,grabNums:`That mixes the prices without a plan. Make as many groups of ${k} as you can first.`,other:`Make as many groups of ${k} as you can, then buy the rest one by one.`};
+  return {skill:'bundle',brief:`1 for $${p1}, ${k} for $${pk}, buy ${n}`,trace:TR([`Groups of ${k}: ${n} ÷ ${k} = ${q} R ${r}`,[`${n} × $${p1}`,`$${pk} − ${k}`]],String(q),[`the number of "${k} for $${pk}" packs to buy`,[`the ${it[0]} left over`,'the total cost']]),
+    text:`${capF(it[0])} are sold at these prices: <b>1 for $${p1}</b> and <b>${k} for $${pk}</b>. ${nm} bought <b>${n}</b> ${it[0]}. What was the <b>least</b> amount of money ${P.toLowerCase()} paid?`,
+    figure:`<div class="figure tags"><div class="ptag"><div class="n">1 ${it[1]}</div><div>$${p1}</div></div><div class="ptag"><div class="n">${k} ${it[0]}</div><div>$${pk}</div></div></div>`,
+    walkVisual:`<div class="icons" style="font-size:22px">${Array(q).fill(`<span class="grp">${it[2].repeat(k)}</span>`).join('')}<span class="grp hl">${it[2].repeat(r)}</span></div><p class="muted" style="font-size:15px">${q} × $${pk} + ${r} × $${p1} = $${ans}</p>`,
+    options:makeOptions(`$${ans}`,[{label:`$${n*p1}`,code:'allSingle'},{label:`$${q*pk}`,code:'forgotRest'},{label:`$${(q+1)*pk}`,code:'extraBundle'},{label:grab>0?`$${grab}`:null,code:'grabNums'}],()=>`$${ans+R.pick([-2,-1,1,2,3])}`),answer:`$${ans}`,why,
+    remedy:[
+      {title:'Which way is cheaper?',ask:makeAsk(`${k} ${it[0]} one by one cost ${k} × $${p1} = $${k*p1}. The pack of ${k} costs $${pk}. Cheaper is…`,`the pack of ${k}`,[`one by one`,'the same'],`$${pk} is less than $${k*p1}.`)},
+      {title:`Make groups of ${k}`,visual:`<div class="icons" style="font-size:22px">${Array(q).fill(`<span class="grp">${it[2].repeat(k)}</span>`).join('')}<span class="grp hl">${it[2].repeat(r)}</span></div>`,ask:makeAsk(`${n} ${it[0]} = how many groups of ${k}, and how many left?`,`${q} groups, ${r} left`,[`${q+1} groups, 0 left`,`${q} groups, ${r+1} left`,`${n} groups`],`${n} ÷ ${k} = ${q} remainder ${r}.`)},
+      {title:'Cost of the packs',ask:makeAsk(`${q} × $${pk} = ?`,`$${q*pk}`,[`$${q*pk+pk}`,`$${pk}`,`$${q*k}`],`${q} packs at $${pk} each.`)},
+      {title:'Add the ones left over',ask:makeAsk(`$${q*pk} + ${r} × $${p1} = ?`,`$${ans}`,[`$${q*pk}`,`$${n*p1}`,`$${(q+1)*pk}`],`${r} × $${p1} = $${r*p1}.`)}
+    ],
+    solution:[`${k} for $${pk} is cheaper than ${k} × $${p1} = $${k*p1}`,`${n} = ${q} groups of ${k} + ${r}`,`${q} × $${pk} = $${q*pk}`,`${r} × $${p1} = $${r*p1}`,`Least amount = $${q*pk} + $${r*p1} = $${ans}`]};
+}
+
+// ---- Fiona 4 times Giny, total 120: give how many to make equal ----
+function genMakeEqual(){
+  let m,u;do{m=R.int(2,5);u=R.int(6,60)}while(((m-1)*u)%2||(m+1)*u>400||(m+1)*u<40);
+  const pk=R.shuffle(KIDS),A=pk[0][0],B=pk[1][0],it=R.pick(['beads','stickers','marbles','cards']),T=(m+1)*u,gap=(m-1)*u,ans=gap/2;
+  const why={oneUnit:`${u} is 1 unit: what ${B} has. The question asks how many ${A} must GIVE.`,wholeGap:`${gap} is the whole gap. When ${A} gives, ${A} goes down AND ${B} goes up, so give only HALF the gap.`,eachEnd:`${T/2} is how many EACH will have in the end. ${A} gives ${m*u} − ${T/2}.`,other:`Find 1 unit, find the gap, then give half the gap.`};
+  const model=barsSVG([{l:A,parts:Array(m).fill(0).map(()=>({v:u,t:String(u)})),end:`} ${T}`},{l:B,parts:[{v:u,t:String(u),f:'var(--pink-soft)',s:'var(--pink)'}]}],m*u+u,`gap = ${m-1} units, give half`);
+  return {skill:'makeEqual',brief:`${A} ${m}× ${B}, total ${T}`,walkVisual:model,trace:TR([`${T} ÷ ${m+1}`,[m===2?`${T} × ${m}`:`${T} ÷ ${m}`,`${T} ÷ 2`]],String(u),[`how many ${it} ${B} has (1 unit)`,[`how many ${it} ${A} must give`,'how many each has in the end']]),
+    text:`${A} had <b>${m} times as many</b> ${it} as ${B}. They had <b>${T}</b> ${it} altogether. How many ${it} must ${A} give ${B} so that they have the <b>same</b> number of ${it}?`,
+    options:makeOptions(String(ans),[{label:String(u),code:'oneUnit'},{label:String(gap),code:'wholeGap'},{label:String(T/2),code:'eachEnd'}],()=>String(Math.max(2,ans+R.pick([-4,-2,2,4,6])))),answer:String(ans),why,
+    remedy:[
+      {title:'Draw the units',visual:model,ask:makeAsk(`${A} = ${m} units, ${B} = 1 unit. Altogether = ? units`,String(m+1),[String(m),String(m-1),'2'],`${m} + 1.`)},
+      {title:'Find 1 unit',ask:makeAsk(`${T} ÷ ${m+1} = ?`,String(u),[String(T/m%1===0?T/m:u+2),String(T/2),String(u*2)],`${m+1} units = ${T}.`)},
+      {title:'The gap',ask:makeAsk(`${A} has ${m-1} units more. ${m-1} × ${u} = ?`,String(gap),[String(u),String(m*u),String(gap+u)],`${m-1} units × ${u}.`)},
+      {title:'Try it with counters',text:'Move 1 counter at a time until both have the same.',widget:{type:'giveDemo',A,B,a:7,b:3,from:'A'}},
+      {title:'Give half the gap',ask:makeAsk(`Each counter moved closes the gap by 2. ${gap} ÷ 2 = ?`,String(ans),[String(gap),String(u),String(T/2)],`Check: ${m*u} − ${ans} = ${T/2} and ${u} + ${ans} = ${T/2} ✓`)}
+    ],
+    solution:[`1 unit = ${T} ÷ ${m+1} = ${u}`,`Gap = ${m-1} × ${u} = ${gap}`,`Give half the gap: ${gap} ÷ 2 = ${ans}`,`Check: ${m*u} − ${ans} = ${T/2}, ${u} + ${ans} = ${T/2} ✓`]};
+}
+
+// ---- pattern of 3 identical rectangles, drawn n times ----
+function patternFig(L,show){
+  const sc=Math.min(14,150/L),w=L/2,X=40,Y=26,pw=L*sc,ph=(w+L)*sc;
+  let s=`<svg viewBox="0 0 ${pw+120} ${ph+40}" width="${pw+120}" role="img" aria-label="Pattern of 3 identical rectangles">`;
+  s+=`<line x1="${X}" y1="12" x2="${X+pw}" y2="12" stroke="currentColor" stroke-width="2"/><path d="M${X+6} 6 L${X} 12 L${X+6} 18 M${X+pw-6} 6 L${X+pw} 12 L${X+pw-6} 18" fill="none" stroke="currentColor" stroke-width="2"/><text x="${X+pw/2}" y="9" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" dy="-1">${L} cm</text>`;
+  s+=`<rect x="${X}" y="${Y}" width="${pw}" height="${w*sc}" fill="var(--blue-soft)" stroke="currentColor" stroke-width="2"/><rect x="${X}" y="${Y+w*sc}" width="${w*sc}" height="${L*sc}" fill="var(--pink-soft)" stroke="currentColor" stroke-width="2"/><rect x="${X+w*sc}" y="${Y+w*sc}" width="${w*sc}" height="${L*sc}" fill="var(--sun-soft)" stroke="currentColor" stroke-width="2"/>`;
+  if(show)s+=`<text x="${X+pw+8}" y="${Y+w*sc/2+5}" font-size="12" fill="currentColor">${w} cm</text><text x="${X+w*sc/2}" y="${Y+w*sc+L*sc+16}" text-anchor="middle" font-size="12" fill="currentColor">${w}</text><text x="${X+w*sc*1.5}" y="${Y+w*sc+L*sc+16}" text-anchor="middle" font-size="12" fill="currentColor">${w}</text>`;
+  return s+'</svg>';
+}
+function genPatternArea(){
+  const L=R.pick([4,6,8,10,12]),w=L/2,n=R.int(4,9),one=L*w,pat=3*one,ans=n*pat,[nm]=R.pick(KIDS);
+  const why={grabNums:`${L} × ${3*n} only uses the length. Each rectangle is ${L} cm by ${w} cm: find its width first.`,wrongWidth:`The rectangles are not squares. Two of them side by side make ${L} cm, so each is only ${w} cm wide.`,onePattern:`That is ONE pattern. ${nm} drew it ${n} times.`,oneRect:`Each pattern has 3 rectangles, not 1.`,other:`Width = ${L} ÷ 2. Area of 1 rectangle, × 3 for a pattern, × ${n} patterns.`};
+  return {skill:'patternArea',brief:`rectangle length ${L} cm, ${n} patterns`,walkVisual:patternFig(L,true),trace:TR([`${L} ÷ 2 (width of 1 rectangle)`,[`${L} × ${3*n}`,3*n===L?`${L} + ${L}`:`${L} × ${L}`]],`${w} cm`,['the width of one rectangle',['the length of one rectangle','the area of one rectangle']]),
+    text:`${nm} used <b>3 identical rectangles</b> to form the pattern shown. The length of each rectangle is <b>${L} cm</b>. ${nm} drew the pattern <b>${n} times</b> to fill up a piece of paper completely, with no gaps. What is the <b>area of the paper</b>?`,
+    figure:`<div class="figure">${patternFig(L,false)}</div>`,
+    options:makeOptions(`${ans} cm²`,[{label:`${L*3*n} cm²`,code:'grabNums'},{label:`${n*3*L*L} cm²`,code:'wrongWidth'},{label:`${pat} cm²`,code:'onePattern'},{label:`${n*one} cm²`,code:'oneRect'}],()=>`${ans+R.pick([-1,1,2])*pat} cm²`),answer:`${ans} cm²`,why,
+    remedy:[
+      {title:'Find the width',visual:patternFig(L,false),ask:makeAsk(`The 2 standing rectangles fit under the top one, which is ${L} cm long. So each rectangle is how wide?`,`${w} cm`,[`${L} cm`,`${L*2} cm`,`${w+1} cm`],`2 widths = ${L} cm, so 1 width = ${L} ÷ 2.`)},
+      {title:'Area of 1 rectangle',ask:makeAsk(`${L} cm × ${w} cm = ?`,`${one} cm²`,[`${L+w} cm²`,`${L*L} cm²`,`${2*(L+w)} cm²`],'Area = length × width.')},
+      {title:'Area of 1 pattern',ask:makeAsk(`3 rectangles: 3 × ${one} = ?`,`${pat} cm²`,[`${one} cm²`,`${2*one} cm²`,`${pat+one} cm²`],'Each pattern has 3 rectangles.')},
+      {title:`${n} patterns`,ask:makeAsk(`${n} × ${pat} = ?`,`${ans} cm²`,[`${pat} cm²`,`${L*3*n} cm²`,`${ans+pat} cm²`],`The paper is ${n} patterns.`)}
+    ],
+    solution:[`Width of 1 rectangle = ${L} ÷ 2 = ${w} cm`,`Area of 1 rectangle = ${L} × ${w} = ${one} cm²`,`Area of 1 pattern = 3 × ${one} = ${pat} cm²`,`Area of paper = ${n} × ${pat} = ${ans} cm²`]};
+}
+
+// ---- Box A 3 kg, 390 g lighter than B; C 620 g heavier than B ----
+function genMassChain(){
+  let a,x,y,ab,bc,Bm,C;
+  for(let g=0;g<300;g++){a=R.int(2,5)*1000+R.pick([0,0,200,450,500,750]);x=R.int(12,95)*10;y=R.int(12,95)*10;ab=R.rand()<0.65?'lighter':'heavier';bc=R.rand()<0.7?'heavier':'lighter';
+    Bm=ab==='lighter'?a+x:a-x;C=bc==='heavier'?Bm+y:Bm-y;if(Bm<500||C<500||C%1000===0)continue;break}
+  const f1=ab==='lighter'?a-x:a+x,wrong1=bc==='heavier'?f1+y:f1-y,wrong2=bc==='heavier'?Bm-y:Bm+y,both=bc==='heavier'?f1-y:f1+y;
+  const why={dirFlip:`Read it carefully: "Box A is ${x} g ${ab} than Box B" means Box B is ${ab==='lighter'?'HEAVIER':'LIGHTER'} than Box A, so ${ab==='lighter'?'add':'take away'} ${x} g.`,unitSlip:`Check the grams: ${C} g = ${Math.floor(C/1000)} kg and ${C%1000} g. 1 kg = 1000 g.`,other:`Draw 3 bars for A, B and C. Find Box B first.`};
+  const ds=[{label:wrong1>0?kgg(wrong1):null,code:'dirFlip'},{label:wrong2>0?kgg(wrong2):null,code:'dirFlip'},{label:both>0?kgg(both):null,code:'dirFlip'}];
+  if(C%1000<100)ds.push({label:`${Math.floor(C/1000)} kg ${(C%1000)*10} g`,code:'unitSlip'});
+  return {skill:'massChain',brief:`A ${kgg(a)}, ${x} g ${ab} than B; C ${y} g ${bc} than B`,trace:TR([`${a} g ${ab==='lighter'?'+':'−'} ${x} g (Box B)`,[`${a} g ${ab==='lighter'?'−':'+'} ${x} g`,`${x} g + ${y} g`]],kgg(Bm),['the mass of Box B',['the mass of Box C','the mass of Box A']]),
+    text:`Box A has a mass of <b>${kgg(a)}</b>. It is <b>${x} g ${ab}</b> than Box B. Box C is <b>${y} g ${bc}</b> than Box B. What is the mass of Box C? Give your answer in kilograms and grams.`,
+    walkVisual:barsSVG([{l:'Box A',parts:[{v:a,t:kgg(a)}]},{l:'Box B',parts:[{v:Bm,t:kgg(Bm),f:'var(--pink-soft)',s:'var(--pink)'}]},{l:'Box C',parts:[{v:C,t:kgg(C),f:'var(--sun-soft)',s:'var(--sun)'}]}],Math.max(a,Bm,C)*1.1),
+    options:makeOptions(kgg(C),ds,()=>kgg(C+R.pick([-100,100,-10,10,1000]))),answer:kgg(C),why,
+    remedy:[
+      {title:'Who is heavier?',ask:makeAsk(`"Box A is ${x} g ${ab} than Box B." So Box B is…`,`${ab==='lighter'?'heavier':'lighter'} than Box A: ${ab==='lighter'?'add':'take away'} ${x} g`,[`${ab} than Box A: ${ab==='lighter'?'take away':'add'} ${x} g`],`If A is ${ab}, then B must be the ${ab==='lighter'?'heavier':'lighter'} one.`)},
+      {title:'Change to grams',ask:makeAsk(`${kgg(a)} = ? g`,`${a} g`,[`${Math.floor(a/1000)*100+a%1000} g`,`${a/1000} g`],'1 kg = 1000 g.')},
+      {title:'Box B',ask:makeAsk(`${a} g ${ab==='lighter'?'+':'−'} ${x} g = ?`,`${Bm} g`,[`${f1} g`,`${Bm+100} g`],'Line up the ones, tens and hundreds.')},
+      {title:'Box C',ask:makeAsk(`Box C is ${y} g ${bc} than B. ${Bm} g ${bc==='heavier'?'+':'−'} ${y} g = ?`,`${C} g`,[`${wrong2} g`,`${C+100} g`],`${bc==='heavier'?'Heavier → add':'Lighter → take away'}.`)},
+      {title:'kg and g',ask:makeAsk(`${C} g = ?`,kgg(C),[`${Math.floor(C/1000)} kg ${(C%1000)*10} g`,kgg(C+100),`${Math.floor(C/100)} kg ${C%100} g`],`Thousands → kg, the rest → g.`)}
+    ],
+    solution:[`Box A = ${kgg(a)} = ${a} g`,`Box B = ${a} g ${ab==='lighter'?'+':'−'} ${x} g = ${Bm} g (A is ${ab}, so B is ${ab==='lighter'?'heavier':'lighter'})`,`Box C = ${Bm} g ${bc==='heavier'?'+':'−'} ${y} g = ${C} g`,`${C} g = ${kgg(C)}`]};
+}
+
+// ---- 16 bicycles and tricycles, 38 wheels ----
+function genWheels(){
+  const c=R.pick([['bicycles','tricycles','wheels',2,3,'🚲','🛺','a shop'],['motorcycles','cars','wheels',2,4,'🏍️','🚗','a car park'],['chickens','goats','legs',2,4,'🐔','🐐','a farm'],['stools','chairs','legs',3,4,'🪑','💺','a hall']]);
+  const [nA,nB,part,a,b,iA,iB,place]=c;let N,y;do{N=R.int(10,24);y=R.int(2,N-2)}while(N*a+y*(b-a)>120);
+  const W=(N-y)*a+y*b,extra=W-N*a,askA=R.rand()<0.6,ans=askA?N-y:y;
+  const why={grabNums:`${W} ÷ ${a+b} adds ${a} and ${b} together, but each ${nA.slice(0,-1)} OR ${nB.slice(0,-1)} has its own ${part}. Pretend they are all ${nA} first.`,otherNote:`That is the number of ${askA?nB:nA}. The question asks for the ${askA?nA:nB}.`,stopExtra:`${extra} is how many ${part} are EXTRA. Each ${nB.slice(0,-1)} adds ${b-a}, so ${extra} ÷ ${b-a}.`,divOne:`${part} ÷ ${a} would mean all of them are ${nA}. Some are ${nB}.`,other:`Pretend all ${N} are ${nA}: ${N} × ${a}. How many ${part} short?`};
+  return {skill:'wheels',brief:`${N} ${nA}/${nB}, ${W} ${part}`,trace:TR([`${N} × ${a} (pretend all are ${nA})`,[`${W} ÷ ${a+b}`,`${W} ÷ ${a}`]],String(extra),[`the extra ${part} we still need`,[`the number of ${nB}`,`the total number of ${part}`]]),
+    text:`There are <b>${N}</b> ${nA} and ${nB} in ${place}. There are <b>${W} ${part}</b> altogether. How many <b>${askA?nA:nB}</b> are there?`,
+    walkVisual:`<div class="figure"><table class="atab"><tr><td>All ${N} are ${nA}</td><td>${N} × ${a} = <b>${N*a}</b> ${part}</td></tr><tr><td>Short by</td><td>${W} − ${N*a} = <b>${extra}</b></td></tr><tr><td>1 swap to a ${nB.slice(0,-1)} adds</td><td><b>${b-a}</b></td></tr><tr><td>${capF(nB)}</td><td>${extra} ÷ ${b-a} = <b>${y}</b></td></tr><tr><td>${capF(nA)}</td><td>${N} − ${y} = <b>${N-y}</b></td></tr></table></div>`,
+    options:makeOptions(String(ans),[{label:String(Math.floor(W/(a+b))),code:'grabNums'},{label:String(askA?y:N-y),code:'otherNote'},{label:String(extra),code:'stopExtra'},{label:String(Math.floor(W/a)),code:'divOne'}],()=>String(Math.max(1,ans+R.pick([-2,-1,1,2])))),answer:String(ans),why,
+    remedy:[
+      {title:`Pretend all are ${nA}`,ask:makeAsk(`If all ${N} were ${nA}, there would be ${N} × ${a} = ? ${part}`,String(N*a),[String(W),String(N*b),String(N+a)],`${N} × ${a}.`)},
+      {title:'How many short?',ask:makeAsk(`${W} − ${N*a} = ?`,String(extra),[String(W),String(N*a),String(extra+a)],'Take away.')},
+      {title:'Try swapping',text:`Click to change one ${nA.slice(0,-1)} into a ${nB.slice(0,-1)}. Each swap adds ${b-a} ${b-a===1?part.slice(0,-1):part}.`,widget:{type:'swapItems',N,a,b,T:W,iA,iB,part}},
+      {title:`Number of ${nB}`,ask:makeAsk(`Each swap adds ${b-a}. ${extra} ÷ ${b-a} = ?`,String(y),[String(extra),String(N-y),String(y+1)],`So there are ${y} ${nB}.`)},
+      ...(askA?[{title:`Number of ${nA}`,ask:makeAsk(`${N} − ${y} = ?`,String(N-y),[String(y),String(N),String(extra)],`All ${N} minus the ${nB}.`)}]:[])
+    ],
+    solution:[`All ${nA}: ${N} × ${a} = ${N*a} ${part}`,`Short: ${W} − ${N*a} = ${extra}`,`Each ${nB.slice(0,-1)} adds ${b} − ${a} = ${b-a}`,`${capF(nB)}: ${extra} ÷ ${b-a} = ${y}`,`${capF(nA)}: ${N} − ${y} = ${N-y}`,`Check: ${N-y} × ${a} + ${y} × ${b} = ${W} ✓`]};
+}
+
+// ---- 4 whistles + 5 caps = $55, 4 whistles + 2 caps = $34 ----
+function genCompareSets(){
+  const it=R.pick([['whistles','whistle','caps','cap','📣','🧢'],['pens','pen','rulers','ruler','🖊️','📏'],['apples','apple','pears','pear','🍎','🍐'],['files','file','notebooks','notebook','📁','📒']]);
+  let a,b,c,wp,cp,k;do{a=R.int(2,5);b=R.int(4,7);c=R.int(1,b-2);wp=R.int(2,12);cp=R.int(3,12);k=R.pick([2,3,4,5])}while(k===b-c||(a*wp+b*cp)>150);
+  const P1=a*wp+b*cp,P2=a*wp+c*cp,diff=P1-P2,askW=R.rand()<0.3,ans=askW?wp:k*cp;
+  const [X,x1,Y,y1,eX,eY]=it,row=(n1,n2)=>eX.repeat(n1)+' '+eY.repeat(n2);
+  const why={grabNums:`$${P1} ÷ ${a+b} adds ${X} and ${Y} together, but they have different prices. Compare the two lines instead.`,diffOnly:`$${diff} is the cost of ${b-c} ${Y}, not ${askW?`1 ${x1}`:`${k} ${Y}`}. Keep going.`,oneItem:askW?`That is 1 ${y1}. The question asks for 1 ${x1}.`:`That is 1 ${y1}. The question asks for ${k} ${Y}.`,stopEarly:`$${P2-c*cp} is the cost of ${a} ${X}. Divide by ${a} for 1 ${x1}.`,other:`Both lines have ${a} ${X}. The difference in price comes from the extra ${Y}.`};
+  const ds=askW?[{label:`$${P2-c*cp}`,code:'stopEarly'},{label:`$${cp}`,code:'oneItem'},{label:`$${Math.floor(P1/(a+b))}`,code:'grabNums'},{label:`$${diff}`,code:'diffOnly'}]
+    :[{label:`$${Math.floor(P1/(a+b))*k}`,code:'grabNums'},{label:`$${diff}`,code:'diffOnly'},{label:`$${cp}`,code:'oneItem'}];
+  const pic=`<div class="icons" style="font-size:22px">${row(a,b)}<span class="eq">= $${P1}</span></div><div class="icons" style="font-size:22px">${row(a,c)}<span class="eq">= $${P2}</span></div>`;
+  return {skill:'compareSets',brief:`${a} ${X} + ${b} ${Y} = $${P1}; ${a} ${X} + ${c} ${Y} = $${P2}`,trace:TR([`$${P1} − $${P2}`,[`$${P1} ÷ ${a+b}`,`$${P1} + $${P2}`]],`$${diff}`,[`the cost of ${b-c} ${Y}`,[`the cost of 1 ${y1}`,`the cost of ${a} ${X}`]]),
+    text:`<b>${a} ${X} and ${b} ${Y}</b> cost <b>$${P1}</b>. <b>${a} ${X} and ${c} ${Y}</b> cost <b>$${P2}</b>. What is the cost of <b>${askW?`1 ${x1}`:`${k} ${Y}`}</b>?`,
+    walkVisual:pic,options:makeOptions(`$${ans}`,ds,()=>`$${Math.max(1,ans+R.pick([-4,-2,2,4]))}`),answer:`$${ans}`,why,
+    remedy:[
+      {title:'What is the same?',visual:pic,ask:makeAsk('Look at both lines. What is the SAME in both?',`${a} ${X}`,[`${b} ${Y}`,'nothing'],`Both lines have ${a} ${X}.`)},
+      {title:'What is different?',ask:makeAsk(`The first line has how many MORE ${Y}?`,String(b-c),[String(b),String(b+c),String(c)],`${b} − ${c}.`)},
+      {title:'The extra cost',ask:makeAsk(`$${P1} − $${P2} = ?`,`$${diff}`,[`$${P1+P2}`,`$${diff+cp}`,`$${P2}`],`The ${b-c} extra ${Y} make the price difference.`)},
+      {title:`1 ${y1}`,ask:makeAsk(`${b-c} ${Y} = $${diff}. 1 ${y1} = ?`,`$${cp}`,[`$${diff}`,`$${cp+1}`,`$${Math.floor(P1/(a+b))}`],`$${diff} ÷ ${b-c}.`)},
+      askW?{title:`1 ${x1}`,ask:makeAsk(`${a} ${X} + ${c} ${Y} = $${P2}. ${a} ${X} = $${P2} − ${c} × $${cp} = $${P2-c*cp}. 1 ${x1} = ?`,`$${wp}`,[`$${P2-c*cp}`,`$${cp}`,`$${wp+1}`],`$${P2-c*cp} ÷ ${a}.`)}
+        :{title:`${k} ${Y}`,ask:makeAsk(`${k} × $${cp} = ?`,`$${ans}`,[`$${cp}`,`$${diff}`,`$${ans+cp}`],`${k} ${Y} at $${cp} each.`)}
+    ],
+    solution:[`Both lines have ${a} ${X}`,`${b} − ${c} = ${b-c} more ${Y} cost $${P1} − $${P2} = $${diff}`,`1 ${y1} = $${diff} ÷ ${b-c} = $${cp}`,...(askW?[`${a} ${X} = $${P2} − ${c} × $${cp} = $${P2-c*cp}`,`1 ${x1} = $${P2-c*cp} ÷ ${a} = $${wp}`]:[`${k} ${Y} = ${k} × $${cp} = $${ans}`])]};
+}
+
+// ---- wire bent into rectangle, then into a square ----
+function genReshape(){
+  let L,W;do{L=R.int(9,25);W=R.int(3,L-2)}while((L+W)%2||L===W);
+  const P=2*(L+W),s=P/4,mode=R.rand()<0.7?'sq':'rect',ans=mode==='sq'?s*s:L*W;
+  const fig=`<div class="figure"><svg viewBox="0 0 ${L*10+90} ${W*10+40}" width="${Math.min(360,L*10+90)}" role="img" aria-label="Rectangle ${L} cm by ${W} cm"><rect x="10" y="10" width="${L*10}" height="${W*10}" fill="var(--blue-soft)" stroke="currentColor" stroke-width="3"/><text x="${10+L*5}" y="${W*10+30}" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">${L} cm</text><text x="${L*10+16}" y="${W*5+15}" font-size="14" font-weight="700" fill="currentColor">${W} cm</text></svg></div>`;
+  const base=`A piece of wire was bent into a rectangle, <b>${L} cm</b> long and <b>${W} cm</b> wide. `;
+  if(mode==='rect'){
+    const why={addSides:`Area is length × width, not adding.`,perim:`That is the length of the wire (perimeter). Area is the space inside.`,other:`Area = ${L} × ${W}. Check your multiplication: ${L} × ${W} = ${L*10} ... `};
+    why.other=`Area = length × width: ${L} × ${W}.`;
+    return {skill:'reshape',brief:`rectangle ${L} × ${W}, area of rectangle`,trace:TR([`${L} × ${W}`,[`${L} + ${W}`,`${L} + ${W} + ${L} + ${W}`]],`${L*W} cm²`,['the area of the rectangle',['the length of the wire','the side of a square']]),
+      text:base+'What was the <b>area</b> of the rectangle?',figure:fig,walkVisual:fig,
+      options:makeOptions(`${ans} cm²`,[{label:`${L+W} cm²`,code:'addSides'},{label:`${P} cm²`,code:'perim'},{label:`${(L%10)*W+10} cm²`,code:'other'}],()=>`${ans+R.pick([-W,W,10,-10])} cm²`),answer:`${ans} cm²`,why,
+      remedy:[{title:'Area means space inside',ask:makeAsk('Area of a rectangle = ?','length × width',['length + width','all 4 sides added'],'Area counts the squares inside.')},
+        {title:'Multiply carefully',ask:makeAsk(`${L} × ${W} = ?`,`${ans} cm²`,[`${L+W} cm²`,`${P} cm²`,`${ans+W} cm²`],`Split it: ${Math.floor(L/10)*10} × ${W} = ${Math.floor(L/10)*10*W}, ${L%10} × ${W} = ${(L%10)*W}. Add them.`)}],
+      solution:[`Area = ${L} cm × ${W} cm = ${ans} cm² (unit: cm²)`]};
+  }
+  const why={sideOnly:`${s} cm is the SIDE of the square. The question asks for its AREA: ${s} × ${s}.`,perimSq:`${P} cm is the length of the wire (the perimeter). Area is the space inside.`,rectAreaW:`That is the area of the RECTANGLE. The wire was bent into a square, so the shape changed.`,other:`Wire = perimeter = ${P} cm. Square side = ${P} ÷ 4. Area = side × side.`};
+  return {skill:'reshape',brief:`rectangle ${L} × ${W} → square, area of square`,trace:TR([`${L} + ${W} + ${L} + ${W} (length of wire)`,[`${L} × ${W}`,`${L} + ${W}`]],`${P} cm`,['the length of the wire',['the area of the rectangle','the side of the square']]),
+    text:base+'The same piece of wire was then bent into a <b>square</b>. What was the <b>area of the square</b>?',figure:fig,
+    walkVisual:`<div class="figure"><p class="readout">Wire = ${L} + ${W} + ${L} + ${W} = <b>${P} cm</b> → square side = ${P} ÷ 4 = <b>${s} cm</b> → area = ${s} × ${s} = <b>${ans} cm²</b></p></div>`,
+    options:makeOptions(`${ans} cm²`,[{label:`${s} cm²`,code:'sideOnly'},{label:`${P} cm²`,code:'perimSq'},{label:`${L*W} cm²`,code:'rectAreaW'}],()=>`${ans+R.pick([-s,s,2*s])} cm²`),answer:`${ans} cm²`,why,
+    remedy:[
+      {title:'How long is the wire?',visual:fig,ask:makeAsk(`The wire goes all the way round: ${L} + ${W} + ${L} + ${W} = ?`,`${P} cm`,[`${L+W} cm`,`${L*W} cm`,`${P+2} cm`],'Perimeter = all 4 sides.')},
+      {title:'Side of the square',ask:makeAsk(`A square has 4 equal sides. ${P} ÷ 4 = ?`,`${s} cm`,[`${P} cm`,`${P/2} cm`,`${s+1} cm`],`Share the wire into 4 equal sides.`)},
+      {title:'Area of the square',ask:makeAsk(`${s} × ${s} = ?`,`${ans} cm²`,[`${s} cm²`,`${4*s} cm²`,`${L*W} cm²`],"Don't stop at the side! Area = side × side.")}
+    ],
+    solution:[`Length of wire = ${L} + ${W} + ${L} + ${W} = ${P} cm`,`Side of square = ${P} ÷ 4 = ${s} cm`,`Area of square = ${s} × ${s} = ${ans} cm²`]};
+}
 
 const GEN={timeEnd:genTimeEnd,minutes:genMinutes,fraction:genFraction,money:genMoney,beforeAfter:genBeforeAfter,sets:genSets,squares:genSquares,
   longDiv:genLongDiv,place:genPlace,fracHalf:genFracHalf,fracAdd:genFracAdd,shadeMore:genShadeMore,areaHalves:genAreaHalves,
   transfer:genTransfer,watch:genWatch,groups:genGroups,remaining:genRemaining,trees:genTrees,boxes:genBoxes,ratio:genRatio,sale:genSale,rectArea:genRectArea,barGraph:genBarGraph,
   missingNum:genMissingNum,divRem:genDivRem,doubleBar:genDoubleBar,barMoney:genBarMoney,fracRest:genFracRest,wire:genWire,fracOrder:genFracOrder,notes:genNotes,
+  sumGive:genSumGive,duration:genDuration,mulDiv:genMulDiv,bundle:genBundle,makeEqual:genMakeEqual,patternArea:genPatternArea,massChain:genMassChain,wheels:genWheels,compareSets:genCompareSets,reshape:genReshape,
   fracCmp:genFracCmp,fracChain:genFracChain,fracBig:genFracBig,digits:genDigits,diffFind:genDiffFind,timesDiv:genTimesDiv,equalStart:genEqualStart,stackPerim:genStackPerim,sameDur:genSameDur,angles:genAngles};
 // ==GEN END==
 
@@ -1940,7 +2213,7 @@ function needsReview(k){const cut=new Date();cut.setDate(cut.getDate()-3);const 
 function weightedPick(keys,count){
   const pool=keys.slice(),out=[];
   while(out.length<count&&pool.length){
-    const w=pool.map(k=>{const st=skillStats(k);return 1+(3-st.stars)*1.5+(needsReview(k)?4:0)+(SKILLS[k].isNew&&st.n<3?5:0)+(SKILLS[k].batch===3&&st.n<3?6:0)+(SKILLS[k].batch===4&&st.n<3?9:0)+(SKILLS[k].batch===5?(st.n<3?12:4):0)});
+    const w=pool.map(k=>{const st=skillStats(k);return 1+(3-st.stars)*1.5+(needsReview(k)?4:0)+(SKILLS[k].isNew&&st.n<3?5:0)+(SKILLS[k].batch===3&&st.n<3?6:0)+(SKILLS[k].batch===4&&st.n<3?9:0)+(SKILLS[k].batch===5?(st.n<3?12:4):0)+(SKILLS[k].batch===6?(st.n<3?14:5):0)});
     let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;for(;i<pool.length;i++){r-=w[i];if(r<=0)break}
     out.push(pool.splice(Math.min(i,pool.length-1),1)[0]);
   }return out;
@@ -1987,11 +2260,33 @@ function askConfirm(title,body,okLabel,cancelLabel,onOk,danger){
   d.querySelector('#dlgNo').focus();
 }
 function render(){if(gameStop){gameStop();gameStop=null}({home:renderHome,quest:renderQuest,done:renderDone,parent:renderParent,game:renderGame})[view]();window.scrollTo(0,0)}
-const TOTAL_DAYS=EXAM_DAYS+HOLIDAY.length;
+// Mock test fix-up (Dec): built from her latest mock test mistakes. These become the next Days she starts.
+const MOCK2=[
+  ['longDiv','place','sumGive','duration','equalStart','mulDiv','bundle','transfer','makeEqual','patternArea'],
+  ['missingNum','fracBig','massChain','wheels','transfer','compareSets','reshape','timeEnd','sumGive','duration'],
+  ['fracCmp','fracAdd','mulDiv','bundle','notes','makeEqual','patternArea','wire','massChain','wheels'],
+  ['divRem','fracOrder','compareSets','reshape','sets','sumGive','duration','groups','mulDiv','bundle'],
+  ['fracChain','minutes','makeEqual','patternArea','timesDiv','massChain','wheels','equalStart','compareSets','reshape'],
+  ['place','longDiv','sumGive','duration','equalStart','mulDiv','bundle','money','makeEqual','patternArea'],
+  ['fracBig','missingNum','massChain','wheels','sameDur','compareSets','reshape','transfer','sumGive','duration'],
+  ['fracAdd','fracCmp','mulDiv','bundle','diffFind','makeEqual','patternArea','equalStart','massChain','wheels'],
+  ['fracOrder','divRem','compareSets','reshape','notes','sumGive','duration','rectArea','mulDiv','bundle'],
+  ['minutes','fracChain','makeEqual','patternArea','equalStart','massChain','wheels','sale','compareSets','reshape']
+];
+const TOTAL_DAYS=EXAM_DAYS+HOLIDAY.length+MOCK2.length;
 // Fresh start (no Days done yet): begin with the fix-up Days, her weakest topics first.
 function weakFirst(){if(state.weakFirst===undefined&&!state.sessions.some(x=>x.mode==='daily'))return true;return !!state.weakFirst}
 function fixDayIdx(n){return weakFirst()?(n<=HOLIDAY.length?n-1:-1):(n>EXAM_DAYS?n-EXAM_DAYS-1:-1)}
 function isFixDay(n){const i=fixDayIdx(n);return i>=0&&!!HOLIDAY[i]}
+function mockStart(){return state.mock2Start!=null?state.mock2Start:dayInfo().done+1}
+function isMockDay(n){const s=mockStart();return n>=s&&n<s+MOCK2.length}
+function shiftN(n){const s=mockStart();return n>=s+MOCK2.length?n-MOCK2.length:n}
+function isHolDay(n){return !isMockDay(n)&&isFixDay(shiftN(n))}
+function newDaySkills(n){
+  if(n>dayInfo().done&&state.mock2Start==null)state.mock2Start=n;
+  if(isMockDay(n))return MOCK2[n-mockStart()].slice();
+  const n2=shiftN(n);return isFixDay(n2)?HOLIDAY[fixDayIdx(n2)].slice():planDaily();
+}
 function migrate(st){
   if(!st)return st;let k=0;
   const seen=new Set();
@@ -2005,7 +2300,7 @@ function sessLabel(s){return s.mode==='daily'?`Day ${s.day}`:s.mode==='redo'?`Da
 function dayPlan(n){
   state.dayPlans=state.dayPlans||{};
   const pl0=state.dayPlans[n];
-  if(!pl0||(n>dayInfo().done&&pl0.skills.length!==DAILY_N)){if(state.weakFirst===undefined)state.weakFirst=weakFirst();const sk=isFixDay(n)?HOLIDAY[fixDayIdx(n)].slice():planDaily();state.dayPlans[n]={skills:sk,seeds:sk.map(()=>Math.floor(Math.random()*2147483647))};save()}
+  if(!pl0||(n>dayInfo().done&&pl0.skills.length!==DAILY_N)){if(state.weakFirst===undefined)state.weakFirst=weakFirst();const sk=newDaySkills(n);state.dayPlans[n]={skills:sk,seeds:sk.map(()=>Math.floor(Math.random()*2147483647))};save()}
   return state.dayPlans[n];
 }
 function startDay(n){const pl=dayPlan(n);startQuest(n<=dayInfo().done?'redo':'daily',pl.skills,{day:n,seeds:pl.seeds})}
@@ -2032,7 +2327,7 @@ function starHTML(n){return `<span class="stars" aria-label="${n} of 3 stars">${
 function renderHome(){
   const {cur,done}=dayInfo(),all=done>=TOTAL_DAYS,nd=Math.min(cur,TOTAL_DAYS);
   const lastG=done?gameFor(done):null,canPlay=done&&playsLeft(done)>0;
-  const hol=isFixDay(nd);const title=all?`All ${TOTAL_DAYS} days done! You're ready for P4`:hol?`${weakFirst()?'Weakest topics first':'Holiday fix-up'}: Day ${nd} of ${TOTAL_DAYS}`:`Day ${nd} of ${TOTAL_DAYS}`;
+  const mk=isMockDay(nd),hol=mk||isHolDay(nd);const title=all?`All ${TOTAL_DAYS} days done! You're ready for P4`:mk?`Mock test fix-up: Day ${nd} of ${TOTAL_DAYS}`:hol?`${weakFirst()?'Weakest topics first':'Holiday fix-up'}: Day ${nd} of ${TOTAL_DAYS}`:`Day ${nd} of ${TOTAL_DAYS}`;
   const doneDays=[];for(let i=1;i<=done;i++)doneDays.push(i);
   app.innerHTML=`
   <div class="top"><div><h1 class="display">Yu En's Maths Line</h1><p class="sub">${title}. Finish a ride to unlock the next station. You can go as fast as you like!</p><p class="muted" id="cloudMini" style="font-size:14px;margin:4px 0 0">${cloudMini()}</p></div>
@@ -2040,7 +2335,7 @@ function renderHome(){
   <div class="linebox" id="linebox">${lineSVG()}</div>
   <section class="ride">
     <div>${all?`<h2>You finished all ${TOTAL_DAYS} days! 🎉</h2><p>Redo any Day below to practise again.</p>`
-      :`<h2>Day ${nd} ride</h2><p>${DAILY_N} questions, about ${hol?'30-35':'25-30'} minutes. ${hol?'Fractions first, then word problems from your final exam, then 2 review questions. Draw the model before you work it out!':'Keep your paper and pencil ready.'}</p>`}</div>
+      :`<h2>Day ${nd} ride</h2><p>${DAILY_N} questions, about ${hol?'30-35':'25-30'} minutes. ${mk?'Word problems like your mock test. Draw the model or timeline before you work it out!':hol?'Fractions first, then word problems from your final exam, then 2 review questions. Draw the model before you work it out!':'Keep your paper and pencil ready.'}</p>`}</div>
     <div class="ridebtns">${all?'':`<button class="btn" id="go">Start Day ${nd}</button>`}${canPlay?`<button class="btn ${all?'':'soft'}" id="play">${GAMES[lastG.id].icon} Play Day ${done} game</button>`:''}</div>
   </section>
   ${!all?`<p class="teaser">🎁 Finish Day ${nd} to unlock: <b>${GAMES[gameFor(nd).id].icon} ${GAMES[gameFor(nd).id].name}</b></p>`:''}
@@ -2331,6 +2626,16 @@ WIDGETS.swapNotes=function(el,{N,a,b,T},done){
     <p class="readout">$${a} notes: <b>${N-big}</b> &nbsp; $${b} notes: <b>${big}</b> &nbsp; Total: <b>$${tot}</b> (need $${T})</p>
     <div class="btnrow">${fin?'':`<button class="wbtn" id="sw">Change a $${a} note into $${b}</button><button class="wbtn ghost" id="sw0">Start again</button>`}</div><p class="msg ${cls||''}">${msg||''}</p>`;
     const sw=el.querySelector('#sw');if(sw)sw.onclick=()=>{big++;const t=a*(N-big)+b*big;if(t===T){fin=true;draw(`$${T}! That took ${big} swaps, so there are ${big} $${b} notes. 🎉`,'ok');done()}else if(t>T)draw('Too much! Press "Start again".','no');else draw(`+$${b-a}`,'')};
+    const s0=el.querySelector('#sw0');if(s0)s0.onclick=()=>{big=0;draw()};
+  };draw();
+};
+WIDGETS.swapItems=function(el,{N,a,b,T,iA,iB,part},done){
+  let big=0,fin=false;
+  const draw=(msg,cls)=>{const tot=a*(N-big)+b*big;
+    el.innerHTML=`<div class="icons" style="font-size:24px;flex-wrap:wrap">${Array(N).fill(0).map((_,i)=>i<big?iB:iA).join('')}</div>
+    <p class="readout">${iA} × ${N-big} &nbsp; ${iB} × ${big} &nbsp; ${part}: <b>${tot}</b> (need ${T})</p>
+    <div class="btnrow">${fin?'':`<button class="wbtn" id="sw">Swap one ${iA} for ${iB}</button><button class="wbtn ghost" id="sw0">Start again</button>`}</div><p class="msg ${cls||''}">${msg||''}</p>`;
+    const sw=el.querySelector('#sw');if(sw)sw.onclick=()=>{big++;const t=a*(N-big)+b*big;if(t===T){fin=true;draw(`${T} ${part}! That took ${big} swaps. 🎉`,'ok');done()}else if(t>T)draw('Too many! Press "Start again".','no');else draw(`+${b-a} ${b-a===1?part.slice(0,-1):part}`,'')};
     const s0=el.querySelector('#sw0');if(s0)s0.onclick=()=>{big=0;draw()};
   };draw();
 };
